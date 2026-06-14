@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jogo de Charadas</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #222;
+    color: white;
+    text-align: center;
+    padding: 30px;
+}
+
+#caixa {
+    max-width: 700px;
+    margin: auto;
+    background: #333;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+#mensagem {
+    margin: 20px;
+    font-size: 22px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="caixa">
+    <h1>🎭 Jogo de Charadas</h1>
+
+    <div id="mensagem">
+        Olá, seja bem-vindo ao jogo de charadas!<br>
+        Você quer jogar?
+    </div>
+
+    <button id="sim">Sim</button>
+    <button id="nao">Não</button>
+</div>
+
+<script>
+
+const CFE = "charada de formato especial";
+const FCA = "formato cor e ação";
+
+let charadas = [
+    ["verde", "canto da sala", "Uma ervilha de castigo"],
+    ["amarelo", "no mar", "Ruffles, a batata da onda"],
+    ["azul", "no palco", "Um cantor de blues"],
+    ["verde", "no aeroporto internacional", "Um GREENgo"],
+    ["rosa", "no armário", "Um cuPINK"],
+    ["preto", "no castelo", "Uma pimenta do reino"],
+    ["verde", "shopping", "Uma ervilha consumista"],
+    ["vermelho", "na porta", "Um olho mágico com conjuntivite"],
+    ["O que são dois pontinhos azuis dentro de uma casinha de cachorro?", "", "Um pitBLUE e um BLUEdog", CFE],
+    ["marrom e azul", "voando", "Uma BROWNBLUEleta", FCA]
+    ["amarelo", "limusine","Um MILHOnário"]
+];
+
+const mensagem = document.getElementById("mensagem");
+const btnSim = document.getElementById("sim");
+const btnNao = document.getElementById("nao");
+
+btnNao.onclick = () => {
+    mensagem.innerHTML = "Tudo bem, até a próxima!";
+    btnSim.style.display = "none";
+    btnNao.style.display = "none";
+};
+
+btnSim.onclick = () => {
+    btnSim.style.display = "none";
+    btnNao.style.display = "none";
+
+    mensagem.innerHTML = "Ótimo! Vamos começar...";
+
+    setTimeout(proximaCharada, 1000);
+};
+
+function proximaCharada() {
+
+    if (charadas.length === 0) {
+        mensagem.innerHTML =
+            "🎉 Parabéns, você completou todas as charadas! Até a próxima!";
+        document.getElementById("proximo")?.remove();
+        return;
+    }
+
+    let indice = Math.floor(Math.random() * charadas.length);
+    let charada = charadas[indice];
+
+    let pergunta = "";
+
+    if (charada.length === 4) {
+
+        switch (charada[3]) {
+
+            case CFE:
+                pergunta = charada[0];
+                break;
+
+            case FCA:
+                pergunta =
+                    `O que é um pontinho ${charada[0]} ${charada[1]}?`;
+                break;
+        }
+
+    } else {
+
+        pergunta =
+            `O que é um pontinho ${charada[0]} no(a) ${charada[1]}?`;
+    }
+
+    mensagem.innerHTML = `
+        <strong>${pergunta}</strong>
+        <br><br>
+        <button id="revelar">Mostrar Resposta</button>
+    `;
+
+    document.getElementById("revelar").onclick = () => {
+
+        mensagem.innerHTML = `
+            <strong>Resposta:</strong>
+            <br><br>
+            ${charada[2]}
+            <hr>
+            <button id="proximo">Próxima Charada</button>
+        `;
+
+        charadas.splice(indice, 1);
+
+        document.getElementById("proximo").onclick = () => {
+            proximaCharada();
+        };
+    };
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Impressões 3D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .question {
+            margin: 20px 0;
+            font-size: 18px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .options {
+            margin: 20px 0;
+        }
+
+        .option {
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background: #e0e0e0;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .option label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px 0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.5);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-next {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: #5568d3;
+            transform: scale(1.02);
+        }
+
+        .btn-cancel {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #c0392b;
+            transform: scale(1.02);
+        }
+
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            color: #555;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            color: #155724;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            color: #721c24;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .character-count {
+            font-size: 14px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .stars-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .star {
+            font-size: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #FFD700;
+            filter: brightness(0.5);
+            opacity: 0.6;
+        }
+
+        .star:hover {
+            transform: scale(1.2);
+            filter: brightness(1);
+            opacity: 1;
+        }
+
+        .star.active {
+            filter: brightness(1);
+            opacity: 1;
+        }
+
+        .rating-text {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 16px;
+            color: #666;
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Screen 1: Catalog Interest -->
+        <div class="screen active" id="screen1">
+            <h1>🎯 Catálogo de Impressões 3D</h1>
+            <div class="question">
+                Antes de começarmos, por favor informe seu e-mail para recebimento da confirmação do pedido.
+            </div>
+            <input type="text" id="emailInput" placeholder="seu@email.com" style="margin-top:10px;" />
+            <div class="question" style="margin-top:8px; font-size:14px; color:#888;">Digite um e-mail válido (ex: nome@exemplo.com)</div>
+            <div class="question" style="margin-top:12px;">
+                Você quer ver nosso catálogo de impressões 3D? Temos uma variedade de modelos incríveis para você explorar!
+            </div>
+            <div class="options">
+                <div class="option">
+                    <label>
+                        <input type="radio" name="catalog" value="sim" checked>
+                        Sim
+                    </label>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="radio" name="catalog" value="nao">
+                        Não
+                    </label>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-next" onclick="startWithEmail()">Continuar</button>
+            </div>
+        </div>
+
+        <!-- Screen 2: Model Selection -->
+        <div class="screen" id="screen2">
+            <h1>📦 Nossos Modelos</h1>
+            <div class="question">Aqui estão alguns dos nossos modelos de impressões 3D:</div>
+            <div class="options">
+                <div class="option">
+                    <label>
+                        <input type="radio" name="model" value="1">
+                        <strong>Cubo Yes/No</strong> - R$ 5,00
+                    </label>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="radio" name="model" value="2">
+                        <strong>Engrenagem 1.5 x 1.5cm</strong> - R$ 5,00
+                    </label>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="radio" name="model" value="3">
+                        <strong>Chaveiro de bola de futebol</strong> - R$ 7,00
+                    </label>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="radio" name="model" value="4">
+                        <strong>Chaveiro personalizado</strong> - R$ 1,00 por caractere
+                    </label>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-next" onclick="selectModel()">Continuar</button>
+            </div>
+        </div>
+
+        <!-- Screen 3: Personalized Text (shown only for model 4) -->
+        <div class="screen" id="screen3">
+            <h1>✏️ Personalização</h1>
+            <div class="question">
+                Digite as letras e números que você deseja no chaveiro (máximo 10 caracteres):
+            </div>
+            <input type="text" id="customText" maxlength="10" placeholder="Ex: João 2024" onkeyup="updateCharCount()">
+            <div class="character-count">Caracteres: <span id="charCount">0</span>/10</div>
+            <div class="button-group">
+                <button class="btn-next" onclick="confirmPersonalized()">Continuar</button>
+            </div>
+        </div>
+
+        <!-- Screen 4: Confirmation -->
+        <div class="screen" id="screen4">
+            <h1>✅ Confirmação de Pedido</h1>
+            <div class="info-box" id="orderSummary"></div>
+            <div class="question">
+                Você tem certeza de que deseja fazer o pedido?
+            </div>
+            <div class="options">
+                <div class="option">
+                    <label>
+                        <input type="radio" name="confirm" value="sim" checked>
+                        Sim
+                    </label>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="radio" name="confirm" value="nao">
+                        Não
+                    </label>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-next" onclick="processOrder()">Confirmar</button>
+            </div>
+        </div>
+
+        <!-- Screen 5: Processing -->
+        <div class="screen" id="screen5">
+            <h1>⏳ Processando Pedido</h1>
+            <div style="text-align: center; padding: 40px;">
+                <div class="spinner"></div>
+                <p>Aguarde enquanto processamos seu pedido...</p>
+            </div>
+        </div>
+
+        <!-- Screen 6: Success -->
+        <div class="screen" id="screen6">
+            <h1>🎉 Pedido Concluído!</h1>
+            <div class="success-message">
+                Seu pedido foi concluído com sucesso! Obrigado por escolher nossa loja de impressões 3D!
+            </div>
+            <div class="question">
+                Você quer pedir mais outro modelo?
+            </div>
+            <div class="options">
+                <div class="option">
+                    <label>
+                        <input type="radio" name="another" value="sim">
+                        Sim
+                    </label>
+                </div>
+                <div class="option">
+                    <label>
+                        <input type="radio" name="another" value="nao" checked>
+                        Não
+                    </label>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-next" onclick="handleAnotherOrder()">Finalizar</button>
+            </div>
+        </div>
+
+        <!-- Screen 7: Canceled -->
+        <div class="screen" id="screen7">
+            <h1>❌ Pedido Cancelado</h1>
+            <div class="error-message">
+                Pedido cancelado. Se mudar de ideia, estamos sempre aqui para ajudá-lo!
+            </div>
+            <div class="button-group">
+                <button class="btn-next" onclick="restartProcess()">Voltar ao Início</button>
+            </div>
+        </div>
+
+        <!-- Screen 8: Rating -->
+        <div class="screen" id="screen8">
+            <h1>⭐ Avalie Nossa Loja</h1>
+            <div class="question">
+                Como foi sua experiência conosco? Sua avaliação é muito importante!
+            </div>
+            <div class="stars-container" id="starsContainer">
+                <span class="star" onclick="setRating(1)">★</span>
+                <span class="star" onclick="setRating(2)">★</span>
+                <span class="star" onclick="setRating(3)">★</span>
+                <span class="star" onclick="setRating(4)">★</span>
+                <span class="star" onclick="setRating(5)">★</span>
+            </div>
+            <div class="rating-text" id="ratingText"></div>
+            <div class="button-group">
+                <button class="btn-next" onclick="submitRating()">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedModel = null;
+        let selectedModelName = null;
+        let selectedPrice = null;
+        let customText = null;
+        let currentRating = 0;
+        let userEmail = null;
+        let priceAmount = 0; // valor numérico do pedido em R$
+
+        const models = {
+            1: { name: "Cubo Yes/No", price: "R$ 5,00", priceValue: 5 },
+            2: { name: "Engrenagem 1.5 x 1.5cm", price: "R$ 5,00", priceValue: 5 },
+            3: { name: "Chaveiro de bola de futebol", price: "R$ 7,00", priceValue: 7 },
+            4: { name: "Chaveiro personalizado", price: "R$ 1,00 por caractere", priceValue: 1 }
+        };
+
+        const ratingMessages = {
+            1: "Desculpe que não atendemos suas expectativas. Nos conte o que podemos melhorar!",
+            2: "Obrigado pelo feedback. Buscaremos melhorar mais ainda!",
+            3: "Fico feliz que tenha gostado! Esperamos melhorar ainda mais.",
+            4: "Excelente! Estamos muito felizes com sua satisfação!",
+            5: "Fantástico! Você é incrível, obrigado pela perfeita avaliação! 🌟"
+        };
+
+        function showScreen(screenNumber) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(`screen${screenNumber}`).classList.add('active');
+        }
+
+        function checkCatalog() {
+            const choice = document.querySelector('input[name="catalog"]:checked').value;
+            if (choice === 'sim') {
+                showScreen(2);
+            } else {
+                showScreen(7);
+            }
+        }
+
+        function startWithEmail() {
+            const email = document.getElementById('emailInput').value.trim();
+            const re = /^\S+@\S+\.\S+$/;
+            if (!re.test(email)) {
+                alert('Por favor, digite um e-mail válido antes de continuar.');
+                return;
+            }
+            userEmail = email;
+            checkCatalog();
+        }
+
+        function selectModel() {
+            const choice = document.querySelector('input[name="model"]:checked');
+            if (!choice) {
+                alert('Por favor, selecione um modelo!');
+                return;
+            }
+            selectedModel = choice.value;
+            selectedModelName = models[selectedModel].name;
+            selectedPrice = models[selectedModel].price;
+
+            if (selectedModel === '4') {
+                showScreen(3);
+            } else {
+                showScreen(4);
+                displayOrderSummary();
+            }
+        }
+
+        function updateCharCount() {
+            const count = document.getElementById('customText').value.length;
+            document.getElementById('charCount').textContent = count;
+        }
+
+        function confirmPersonalized() {
+            customText = document.getElementById('customText').value.trim();
+            if (customText.length === 0) {
+                alert('Por favor, digite algo para personalizar!');
+                return;
+            }
+            showScreen(4);
+            displayOrderSummary();
+        }
+
+        function displayOrderSummary() {
+            let summary = `<strong>Modelo:</strong> ${selectedModelName}<br>`;
+            if (customText) {
+                summary += `<strong>Personalização:</strong> ${customText}<br>`;
+                const totalPrice = customText.length * models[4].priceValue;
+                priceAmount = totalPrice;
+                selectedPrice = `R$ ${totalPrice},00 (${customText.length} caracteres × R$ 1,00)`;
+                summary += `<strong>Preço:</strong> ${selectedPrice}`;
+            } else {
+                // use numeric priceValue if available
+                priceAmount = models[selectedModel].priceValue || 0;
+                summary += `<strong>Preço:</strong> ${selectedPrice}`;
+            }
+            document.getElementById('orderSummary').innerHTML = summary;
+        }
+
+        function processOrder() {
+            const confirm = document.querySelector('input[name="confirm"]:checked').value;
+            if (confirm === 'nao') {
+                showScreen(7);
+                return;
+            }
+            showScreen(5);
+            // Tempo aleatório entre 3 e 5 segundos
+            const randomTime = Math.floor(Math.random() * 3000) + 3000;
+            setTimeout(() => {
+                showScreen(6);
+                // enviar confirmação por e-mail quando pedido for finalizado
+                sendConfirmationEmail();
+            }, randomTime);
+        }
+
+        function handleAnotherOrder() {
+            const another = document.querySelector('input[name="another"]:checked').value;
+            if (another === 'sim') {
+                restartProcess();
+            } else {
+                showScreen(8);
+            }
+        }
+
+        function setRating(rating) {
+            currentRating = rating;
+            const stars = document.querySelectorAll('.star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+            document.getElementById('ratingText').textContent = ratingMessages[rating];
+        }
+
+        function submitRating() {
+            if (currentRating === 0) {
+                alert('Por favor, selecione uma avaliação!');
+                return;
+            }
+            showFinalMessage();
+        }
+
+        function showFinalMessage() {
+            document.body.innerHTML = '<div class="container"><div style="text-align: center; padding: 60px 20px;"><h1 style="font-size: 48px; margin-bottom: 30px;">👋</h1><h2 style="color: #667eea; margin-bottom: 20px;">Obrigado por visitar nossa loja de impressões 3D!</h2><p style="font-size: 18px; color: #666; line-height: 1.8; margin-bottom: 20px;">Esperamos vê-lo novamente em breve!</p><div style="font-size: 32px; margin: 20px 0;">⭐ x' + currentRating + '</div><div style="background: #e8f4f8; border-left: 4px solid #667eea; padding: 20px; margin-top: 30px; border-radius: 5px; color: #555;"><p>Seu feedback é importante para nós. Obrigado por escolher nossos serviços de impressão 3D de alta qualidade! 🎨</p></div></div></div>';
+        }
+
+        function sendConfirmationEmail() {
+            if (!userEmail) return;
+            const amount = Number(priceAmount) || 0;
+            const priceStr = `R$ ${amount},00`;
+            const subject = 'Confirmação de pedido';
+            const bodyText = `Seu pedido de ${priceStr} foi confirmado.`;
+            const mailto = `mailto:${userEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+            // tenta abrir o cliente de e-mail automaticamente
+            try {
+                const opened = window.open(mailto);
+                // se window.open retornar null ou bloqueado pelo navegador, mostramos fallback
+                if (!opened) throw new Error('bloqueado');
+            } catch (e) {
+                // fallback: mostra opções para abrir manualmente ou copiar mensagem
+                const container = document.querySelector('.container');
+                container.innerHTML = `
+                    <div style="text-align:center; padding:30px;">
+                        <h2 style="color:#667eea;">Confirmação pronta</h2>
+                        <p>Se o cliente de e-mail não abriu automaticamente, use uma das opções abaixo:</p>
+                        <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
+                            <a href="${mailto}" class="btn-next" style="padding:10px 14px; text-decoration:none;">Abrir cliente de e-mail</a>
+                            <button class="btn-next" id="copyEmailBtn" style="padding:10px 14px;">Copiar mensagem</button>
+                        </div>
+                        <pre id="emailPreview" style="text-align:left; background:#f7f7f7; padding:12px; border-radius:6px; margin-top:18px;">To: ${userEmail}\nSubject: ${subject}\n\n${bodyText}</pre>
+                    </div>`;
+
+                document.getElementById('copyEmailBtn').addEventListener('click', () => {
+                    const text = `To: ${userEmail}\nSubject: ${subject}\n\n${bodyText}`;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(() => {
+                            alert('Conteúdo copiado para a área de transferência.');
+                        }).catch(() => {
+                            prompt('Copie o texto abaixo:', text);
+                        });
+                    } else {
+                        prompt('Copie o texto abaixo:', text);
+                    }
+                });
+            }
+        }
+
+        function restartProcess() {
+            selectedModel = null;
+            selectedModelName = null;
+            selectedPrice = null;
+            customText = null;
+            currentRating = 0;
+            document.querySelector('input[name="catalog"]').checked = true;
+            document.querySelector('input[name="model"]:nth-of-type(1)').checked = true;
+            document.getElementById('customText').value = '';
+            updateCharCount();
+            const stars = document.querySelectorAll('.star');
+            stars.forEach(star => star.classList.remove('active'));
+            document.getElementById('ratingText').textContent = '';
+            showScreen(1);
+        }
+    </script>
+</body>
+</html>
